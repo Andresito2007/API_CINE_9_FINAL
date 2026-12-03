@@ -7,12 +7,14 @@ using Api_Cine9.Repository;
 namespace Api_Cine9.Services;
 
 // LOGICA DE REFRESH TOKENS : EN LA BD SOLO SE GUARDA EL HASH SHA-256, NUNCA EL TOKEN REAL
+
 public class ServicioRefreshToken(IRefreshTokenRepository repositorio, IConfiguration configuracion)
 {
     public static string Hashear(string token)
         => Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(token)));
 
     // EL TOKEN EN TEXTO PLANO SOLO SE DEVUELVE AQUI
+    
     public async Task<(string Token, DateTime Expira)> CrearAsync(string usuarioId)
     {
         string token = Convert.ToBase64String(RandomNumberGenerator.GetBytes(64));
@@ -31,6 +33,7 @@ public class ServicioRefreshToken(IRefreshTokenRepository repositorio, IConfigur
     }
 
     // VALIDA Y REVOCA ( ROTACION ) ; DEVUELVE EL ID DEL USUARIO
+    
     public async Task<string> ConsumirAsync(string token)
     {
         RefreshToken? guardado = await repositorio.ObtenerPorHashAsync(Hashear(token));
