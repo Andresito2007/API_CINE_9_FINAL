@@ -24,7 +24,7 @@ public class AuthController(ServicioAutenticacion servicio) : ControllerBase
         return Ok(await servicio.LoginAsync(request));
     }
 
-    // SIN [Authorize] : EL REFRESH TOKEN ES LA CREDENCIAL ( EL ACCESS TOKEN PUEDE ESTAR VENCIDO )
+    // EL REFRESH TOKEN ES LA CREDENCIAL ( EL ACCESS TOKEN PUEDE ESTAR VENCIDO )
     [HttpPost("refresh")]
     public async Task<ActionResult<TokenResponse>> Refrescar(RefreshRequest request)
     {
