@@ -6,7 +6,8 @@ using Microsoft.IdentityModel.Tokens;
 
 namespace Api_Cine9.Services;
 
-// Fabrica el JWT ( JSON Web Token ) que el cliente recibe al hacer login.
+// FABRICA EL JWT ( JSON Web Token ) que el cliente recibe al hacer login.
+
 public class ServicioToken(IConfiguration configuracion)
 {
     public (string Token, DateTime Expira) Generar(IdentityUser usuario, IList<string> roles)
@@ -19,6 +20,7 @@ public class ServicioToken(IConfiguration configuracion)
         ];
 
         // EL ROL VIAJA DENTRO DEL TOKEN : SIN ESTA LINEA , [Authorize(Roles = ...)] NUNCA PASA
+        
         claims.AddRange(roles.Select(rol => new Claim(ClaimTypes.Role, rol)));
 
         var clave = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(configuracion["Jwt:Clave"]!));
