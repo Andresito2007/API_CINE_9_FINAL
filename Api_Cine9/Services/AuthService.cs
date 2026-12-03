@@ -20,13 +20,15 @@ public class ServicioAutenticacion(
             throw new ConflictoException("YA EXISTE UN USUARIO CON ESE CORREO");
         }
 
-        // VALIDAMOS EL DNI ANTES DE CREAR EL USUARIO PARA NO DEJAR UN USUARIO A MEDIAS
+        // VALIDAMOS EL DNI ANTES DE CREAR EL USUARIO 
+        
         if (await clienteRepository.ExisteDniAsync(request.Dni))
         {
             throw new ConflictoException("YA EXISTE UN CLIENTE CON ESE DNI");
         }
 
-        // CreateAsync RECIBE LA CLAVE EN TEXTO PERO SOLO GUARDA SU HASH ( AspNetUsers.PasswordHash )
+        // CREATEASYNC RECIBE LA CLAVE EN TEXTO PERO SOLO GUARDA SU HASH 
+        
         IdentityUser usuario = new() { UserName = request.Correo, Email = request.Correo };
         IdentityResult resultado = await gestorUsuarios.CreateAsync(usuario, request.Clave);
 
@@ -38,7 +40,8 @@ public class ServicioAutenticacion(
 
         await gestorUsuarios.AddToRoleAsync(usuario, ROL_POR_DEFECTO);
 
-        // SE CREA EL CLIENTE VINCULADO AL USUARIO ; SI FALLA SE BORRA EL USUARIO ( NO DEJAR UN USUARIO SIN CLIENTE )
+        // SE CREA EL CLIENTE VINCULADO AL USUARIO , SI FALLA SE BORRA EL USUARIO 
+        
         try
         {
             Cliente cliente = new()
@@ -76,7 +79,8 @@ public class ServicioAutenticacion(
         return await EmitirAsync(usuario);
     }
 
-    // ROTACION : EL REFRESH TOKEN USADO QUEDA REVOCADO Y SE ENTREGA UN PAR NUEVO
+    // ROTACION : EL REFRESH TOKEN USADO QUEDA REVOCADO Y SE ENTREGA UNO NUEVO
+    
     public async Task<TokenResponse> RefrescarAsync(RefreshRequest request)
     {
         string usuarioId = await servicioRefreshToken.ConsumirAsync(request.RefreshToken);
@@ -91,7 +95,7 @@ public class ServicioAutenticacion(
     public Task CerrarSesionAsync(RefreshRequest request)
         => servicioRefreshToken.RevocarAsync(request.RefreshToken);
 
-    // ARMA EL ACCESS TOKEN + REFRESH TOKEN ; LOS ROLES SE LEEN DE LA BASE Y VIAJAN EN EL ACCESS TOKEN
+    // ARMA EL ACCESS TOKEN Y EL REFRESH TOKEN ; LOS ROLES SE LEEN DE LA BASE Y VIAJAN EN EL ACCESS TOKEN
     private async Task<TokenResponse> EmitirAsync(IdentityUser usuario)
     {
         IList<string> roles = await gestorUsuarios.GetRolesAsync(usuario);
